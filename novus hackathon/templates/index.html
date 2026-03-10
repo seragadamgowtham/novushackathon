@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedMap - Smart Healthcare</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--surface);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        select,
+        input,
+        textarea,
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: auto;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        button.danger:hover {
+            background: #dc2626;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .flex {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .flex-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+        }
+
+        .col {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e0e7ff;
+            color: var(--primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .prescribe-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* --- THEMES --- */
+        [data-theme="dark"] {
+            --bg: #1a1a1a;
+            --surface: #2d2d2d;
+            --text: #ffffff;
+            --text-light: #cccccc;
+            --border: #555555;
+            --primary: #7c3aed;
+            --primary-hover: #6d28d9;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        [data-theme="midnight"] {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --text-light: #94a3b8;
+            --border: #334155;
+        }
+
+        [data-theme="solarized"] {
+            --bg: #fdf6e3;
+            --surface: #eee8d5;
+            --text: #657b83;
+            --text-light: #93a1a1;
+            --border: #d5c8b5;
+        }
+
+        /* --- ANIMATED SWITCHES --- */
+        .switch-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border);
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        /* Theme Switch Animation */
+        .theme-switch .slider {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-switch .slider::after {
+            content: "☀️";
+            position: absolute;
+            top: 50%;
+            left: 5px;
+            transform: translateY(-50%);
+            font-size: 16px;
+            transition: all 0.4s ease;
+            opacity: 1;
+        }
+
+        .theme-switch input:checked + .slider::after {
+            content: "🌙";
+            left: 35px;
+            animation: moonPhases 0.8s ease-in-out;
+        }
+
+        .theme-switch input:not(:checked) + .slider::after {
+            animation: sunBrighten 0.8s ease-in-out;
+        }
+
+        @keyframes sunBrighten {
+            0% { transform: translateY(-50%) scale(0.5); opacity: 0.3; filter: brightness(0.3); }
+            50% { transform: translateY(-50%) scale(1.2); opacity: 0.8; filter: brightness(1.5); }
+            100% { transform: translateY(-50%) scale(1); opacity: 1; filter: brightness(2); }
+        }
+
+        @keyframes moonPhases {
+            0% { content: "☀️"; left: 5px; }
+            25% { content: "🌗"; left: 20px; }
+            50% { content: "🌘"; left: 27px; }
+            75% { content: "🌑"; left: 32px; }
+            100% { content: "🌙"; left: 35px; }
+        }
+
+        /* View Mode Switch */
+        .view-switch .slider::after {
+            content: "💻";
+            position: absolute;
+            top: 50%;
+            left: 5px;
+            transform: translateY(-50%);
+            font-size: 16px;
+            transition: all 0.4s ease;
+        }
+
+        .view-switch input:checked + .slider::after {
+            content: "📱";
+            left: 35px;
+        }
+
+        /* --- ANDROID & LAPTOP SCALING (RESPONSIVE) --- */
+        @media (max-width: 768px) {
+
+            /* Android Scale */
+            .container {
+                padding: 1rem;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1rem;
+                gap: 1rem;
+            }
+
+            header div {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+
+            .flex,
+            .flex-wrap {
+                flex-direction: column;
+            }
+
+            .col {
+                width: 100%;
+            }
+
+            button {
+                width: 100%;
+                margin-top: 0.5rem;
+            }
+
+            table,
+            thead,
+            tbody,
+            th,
+            td,
+            tr {
+                display: block;
+            }
+
+            th {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+
+            tr {
+                border: 1px solid var(--border);
+                margin-bottom: 1rem;
+            }
+
+            td {
+                border: none;
+                position: relative;
+                padding-left: 50%;
+            }
+
+            td:before {
+                position: absolute;
+                left: 6px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                font-weight: bold;
+                color: var(--text-light);
+            }
+        }
+
+        @media (min-width: 1024px) {
+
+            /* Laptop Scale */
+            .container {
+                max-width: 1200px;
+                padding: 3rem;
+            }
+
+            body {
+                font-size: 16px;
+            }
+        }
+
+        /* COMPACT MODE - Forces mobile layout */
+        body.compact .container {
+            padding: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        body.compact header {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 1rem;
+            gap: 1rem;
+        }
+
+        body.compact header div {
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        body.compact .flex,
+        body.compact .flex-wrap {
+            flex-direction: column;
+        }
+
+        body.compact .col {
+            width: 100%;
+        }
+
+        body.compact button {
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        body.compact table,
+        body.compact thead,
+        body.compact tbody,
+        body.compact th,
+        body.compact td,
+        body.compact tr {
+            display: block;
+        }
+
+        body.compact th {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+        }
+
+        body.compact tr {
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        body.compact td {
+            border: none;
+            position: relative;
+            padding-left: 50%;
+        }
+
+        body.compact td:before {
+            position: absolute;
+            left: 6px;
+            width: 45%;
+            padding-right: 10px;
+            white-space: nowrap;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>MedMap Smart Health</h1>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <select id="theme-selector" onchange="applyPredefinedTheme(this.value)"
+                    style="width: auto; margin: 0; padding: 0.4rem; border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--text);">
+                    <option value="light">Light Theme</option>
+                    <option value="dark">Dark Theme</option>
+                    <option value="midnight">Midnight Blue</option>
+                    <option value="solarized">Solarized Light</option>
+                </select>
+                <input type="color" id="theme-color-picker" title="Choose MedMap Theme Color"
+                    style="cursor: pointer; padding: 0; width: 36px; height: 36px; border: none; border-radius: 50%; background: none;">
+                <button id="btn-patient-mode" onclick="switchMode('patient')">Patient View</button>
+                <button id="btn-doctor-mode" onclick="switchMode('doctor')">Doctor View</button>
+                <button id="btn-meddb-mode" onclick="switchMode('meddb')">Medical DB</button>
+                <button class="danger" onclick="deleteDatabase()">Reset DB</button>
+            </div>
+        </header>
+
+        <!-- ROLES SELECTION -->
+        <div id="role-selection" class="card">
+            <h2>Welcome to MedMap</h2>
+            <p>Please select your view from the top right menu to continue.</p>
+        </div>
+
+        <!-- PATIENT VIEW -->
+        <div id="patient-view" class="hidden">
+            <div class="card">
+                <h2>Patient Dashboard</h2>
+                <div class="flex">
+                    <div class="col">
+                        <label>Patient Identity:</label>
+                        <input type="text" id="patient-name" list="patient-list" placeholder="Enter patient name">
+                        <datalist id="patient-list"></datalist>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h3>What is your problem?</h3>
+                    <textarea id="symptoms-input"
+                        placeholder="e.g., I have a severe headache, slight fever, and nausea since yesterday morning..."></textarea>
+                    <div class="flex">
+                        <button onclick="submitSymptoms()">Ask AI</button>
+                    </div>
+                </div>
+
+                <div id="ai-response-area" class="hidden"
+                    style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+                    <h3>AI Analysis Result</h3>
+                    <p><strong>Predicted Situation:</strong> <span class="tag" id="ai-situation-text"></span></p>
+                    <h4>Suggested Doctors for you:</h4>
+                    <ul id="suggested-doctors-list"></ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>My Prescriptions</h3>
+                <button onclick="loadMyPrescriptions()">Refresh Prescriptions</button>
+                <div style="overflow-x: auto;">
+                    <table id="my-prescriptions-table">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Condition</th>
+                                <th>Medicines</th>
+                                <th>Total Cost</th>
+                                <th>Doctor's Notes</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- DOCTOR VIEW -->
+        <div id="doctor-view" class="hidden">
+            <div class="card flex">
+                <div class="col">
+                    <label>Doctor Identity:</label>
+                    <input type="text" id="doctor-name" list="doctor-list" placeholder="Enter doctor name">
+                    <datalist id="doctor-list"></datalist>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Extract & Map Prescription</h3>
+                <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;">Upload an image (JPG/PNG),
+                    PDF, or paste raw text. AI will extract Brand, Variant, Form, Frequency, and Duration—then
+                    accurately fetch the true Strength and Generic Name from your internal database.</p>
+
+                <div class="flex-wrap" style="align-items: flex-start;">
+                    <!-- Raw Text Paste -->
+                    <div style="flex: 1; min-width: 300px;">
+                        <label style="font-weight: 500;">Raw Prescription Text:</label>
+                        <textarea id="presc-raw-text" rows="4"
+                            style="margin-top: 0.5rem; width: 100%; border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem;"
+                            placeholder="e.g., Amoxiclav 625 Tab BD x 5 days (with spelling mistakes or extra notes)"></textarea>
+                    </div>
+
+                    <!-- File Upload -->
+                    <div style="flex: 1; min-width: 300px;">
+                        <label style="font-weight: 500; display: block; margin-bottom: 0.5rem;">OR Upload
+                            Document:</label>
+                        <input type="file" id="global-presc-file-upload" accept="image/*,.pdf"
+                            style="margin: 0; padding: 0.5rem; border: 1px solid var(--border); border-radius: 8px; width: 100%; box-sizing: border-box;">
+                    </div>
+                </div>
+
+                <div class="flex" style="margin-top: 1rem;">
+                    <button class="primary" onclick="processGlobalPrescription()">Extract & Map to Database</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pending Consultations</h3>
+                <button onclick="loadConsultations()">Refresh Patients</button>
+                <table id="consultations-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Patient</th>
+                            <th>Symptoms</th>
+                            <th>AI Situation</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- AI Analysis Inline Box -->
+            <div id="inline-ai-analysis" class="card hidden" style="background-color: #f0fdf4; border-color: #bbf7d0;">
+                <h3 style="color: #166534;">AI Cause & Alternatives</h3>
+                <div id="inline-ai-content" style="font-size: 0.95rem; line-height: 1.5;"></div>
+                <button onclick="document.getElementById('inline-ai-analysis').classList.add('hidden')"
+                    style="margin-top: 1rem; background: var(--text-light);">Close</button>
+            </div>
+
+            <!-- Prescription Form area -->
+            <div id="prescription-area" class="card hidden">
+                <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 id="prescribe-title" style="margin: 0;">Write Prescription</h3>
+                    <button class="primary" onclick="autoFillPrescription()"
+                        style="background-color: var(--primary); padding: 0.5rem 1rem;">Auto-fill from DB ✨</button>
+                </div>
+
+                <input type="hidden" id="presc-cid">
+
+                <p style="font-size: 0.85rem; color: var(--text-light);">Search for medicines by condition or add multiple medicines manually.</p>
+
+                <!-- Medicine Search Section -->
+                <div style="margin-bottom: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);">
+                    <h4 style="margin: 0 0 0.5rem 0;">Search Medicines by Condition</h4>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <input type="text" id="condition-search" placeholder="e.g., headache, fever, diabetes" style="flex: 1;">
+                        <button type="button" onclick="searchMedicinesByCondition()" style="padding: 0.5rem 1rem;">Search</button>
+                    </div>
+                    <div id="medicine-search-results" style="margin-top: 1rem; max-height: 300px; overflow-y: auto;">
+                        <!-- Search results will appear here -->
+                    </div>
+                </div>
+
+                <div id="medicines-list">
+                    <!-- Medicines will be added here dynamically -->
+                </div>
+
+                <button type="button" onclick="addMedicineToPrescription()" style="margin: 1rem 0;">+ Add Medicine</button>
+
+                <div class="col" style="margin: 1rem 0;">
+                    <label>Doctor's Additional Notes (Given directly to patient):</label>
+                    <textarea id="presc-notes" rows="3"
+                        style="width: 100%; border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem;"
+                        placeholder="Write specific directions or notes on alternatives here..."></textarea>
+                </div>
+
+                <button class="primary" onclick="submitPrescription()">Submit Prescription</button>
+                <button class="danger" onclick="hidePrescriptionForm()">Cancel</button>
+            </div>
+    </div>
+
+    <!-- MEDICAL DB VIEW -->
+    <div id="meddb-view" class="hidden">
+
+        <div class="card" style="margin-bottom: 2rem;">
+            <h2>Add Medicine via JSON or Document (PDF/Image)</h2>
+            <div class="flex-wrap" style="align-items: flex-start; gap: 2rem;">
+
+                <!-- Manual JSON Add -->
+                <div style="flex: 1; min-width: 300px;">
+                    <h4>Manual JSON Add</h4>
+                    <textarea id="meds-json-input" rows="12"
+                        style="width: 100%; border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem; font-family: monospace;"
+                        placeholder='{
+  "medicines_list": [
+    {
+      "disease_type": "Bacterial Infection",
+      "id": "MED021",
+      "brand_name": "Amoxiclav 625",
+      "generic_name": "Amoxicillin + Clavulanic Acid",
+      "strength": "500mg + 125mg",
+      "form": "Tablet",
+      "cost": 25.50,
+      "similarity_percentage": 97.4,
+      "confidence": "High",
+      "description": {
+        "how_to_use": "Take one tablet every 12 hours after meals.",
+        "advantages": "Treats bacterial infections quickly. Reduces fever.",
+        "disadvantages": "May cause nausea. Do not take on empty stomach."
+      }
+    }
+  ]
+}'></textarea>
+                    <button onclick="addMedicineJson()" style="margin-top: 0.5rem;">Add Medicine to DB</button>
+                </div>
+
+                <!-- File AI Extract -->
+                <div style="flex: 1; min-width: 300px;">
+                    <h4>Extract from Document</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.5rem;">Upload a PDF or
+                        Image. AI will extract it into the JSON format for you to review and add.</p>
+                    <input type="file" id="meds-file-upload" accept="image/*,.pdf"
+                        style="margin: 0; padding: 0.5rem; border: 1px solid var(--border); border-radius: 8px; width: 100%;">
+                    <button onclick="extractMedicineFile()" style="margin-top: 0.5rem;">Extract to JSON</button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Medicine Details Management</h2>
+            <div class="flex" style="align-items: flex-start; gap: 2rem;">
+                <div style="flex: 1;">
+                    <label>Select Medicine:</label>
+                    <select id="medicine-selector" onchange="loadMedicineDetails(this.value)" style="width: 100%; margin-bottom: 1rem;">
+                        <option value="">Choose a medicine...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="medicine-details" style="display: none;">
+                <div class="flex" style="align-items: flex-start; gap: 2rem;">
+                    <div style="flex: 1;">
+                        <h3>Medicine Photo</h3>
+                        <div id="medicine-photo-display" style="margin-bottom: 1rem;">
+                            <img id="medicine-photo" src="" alt="Medicine Photo" style="max-width: 200px; max-height: 200px; border: 1px solid var(--border);">
+                        </div>
+                        <input type="file" id="medicine-photo-upload" accept="image/*" onchange="previewPhoto(this)">
+                        <button onclick="uploadMedicinePhoto()" style="margin-top: 0.5rem;">Update Photo</button>
+                    </div>
+
+                    <div style="flex: 2;">
+                        <h3>Medicine Information</h3>
+                        <div class="flex-wrap">
+                            <div class="col">
+                                <label>Cost per Unit (₹):</label>
+                                <input type="number" step="0.01" id="medicine-cost">
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1rem;">
+                            <label>Detailed Description:</label>
+                            <textarea id="medicine-description" rows="6" placeholder="Enter detailed description of the medicine, usage instructions, side effects, etc."></textarea>
+                        </div>
+
+                        <button onclick="updateMedicineDetails()" style="margin-top: 1rem;">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Medical Database Inventory</h2>
+            <div class="flex" style="justify-content: space-between; align-items: center;">
+                <p>Total Medicines Tracked: <strong id="total-medicines-count">0</strong></p>
+                <button onclick="loadMedicines()">Refresh DB</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="medicines-table">
+                    <thead>
+                        <tr>
+                            <th>Unique Med ID</th>
+                            <th>Target Disease</th>
+                            <th>Brand Name</th>
+                            <th>Generic Name</th>
+                            <th>Form</th>
+                            <th>Strength</th>
+                            <th>Cost (₹)</th>
+                            <th>Similarity</th>
+                            <th>Confidence</th>
+                            <th>Times Prescribed</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        async function fetchData(url, errorMsg) {
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(res.statusText);
+                return await res.json();
+            } catch (err) {
+                console.error(errorMsg, err);
+                return [];
+            }
+        }
+
+        async function postData(url, data) {
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await res.json();
+            } catch (err) {
+                console.error(err);
+                return { error: 'Network Error' };
+            }
+        }
+
+        /* DYNAMIC THEMES LOGIC */
+        function applyPredefinedTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('medmap-theme-name', themeName);
+        }
+
+        function initTheme() {
+            const savedThemeName = localStorage.getItem('medmap-theme-name');
+            if (savedThemeName) {
+                document.documentElement.setAttribute('data-theme', savedThemeName);
+                const selector = document.getElementById('theme-selector');
+                if (selector) selector.value = savedThemeName;
+            }
+
+            const savedColor = localStorage.getItem('medmap-theme-color');
+            const picker = document.getElementById('theme-color-picker');
+
+            if (savedColor) {
+                applyThemeColor(savedColor);
+                if (picker) picker.value = savedColor;
+            } else {
+                if (picker) picker.value = "#4f46e5"; // Default primary
+            }
+
+            // Listen for user picking a color
+            if (picker) {
+                picker.addEventListener('input', (event) => {
+                    const newColor = event.target.value;
+                    applyThemeColor(newColor);
+                    localStorage.setItem('medmap-theme-color', newColor);
+                });
+            }
+
+            // Initialize theme switch
+            const themeToggle = document.getElementById('theme-toggle');
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            themeToggle.checked = currentTheme === 'dark';
+            themeToggle.addEventListener('change', () => {
+                const newTheme = themeToggle.checked ? 'dark' : 'light';
+                applyPredefinedTheme(newTheme);
+            });
+        }
+
+        function applyThemeColor(hex) {
+            // Set base color
+            document.documentElement.style.setProperty('--primary', hex);
+
+            // Calculate a darker hover color natively (roughly 15% darker for typical hover states)
+            let r = parseInt(hex.substring(1, 3), 16);
+            let g = parseInt(hex.substring(3, 5), 16);
+            let b = parseInt(hex.substring(5, 7), 16);
+            r = Math.floor(r * 0.85);
+            g = Math.floor(g * 0.85);
+            b = Math.floor(b * 0.85);
+            const darkerHex = "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+
+            document.documentElement.style.setProperty('--primary-hover', darkerHex);
+        }
+
+        function toggleCompactMode() {
+            const body = document.body;
+            if (body.classList.contains('compact')) {
+                body.classList.remove('compact');
+                localStorage.setItem('medmap-compact', 'false');
+            } else {
+                body.classList.add('compact');
+                localStorage.setItem('medmap-compact', 'true');
+            }
+            // Update switch
+            const viewToggle = document.getElementById('view-toggle');
+            viewToggle.checked = body.classList.contains('compact');
+        }
+
+        function initCompactMode() {
+            const compact = localStorage.getItem('medmap-compact') === 'true';
+            const body = document.body;
+            if (compact) {
+                body.classList.add('compact');
+            } else {
+                body.classList.remove('compact');
+            }
+            // Initialize view switch
+            const viewToggle = document.getElementById('view-toggle');
+            viewToggle.checked = compact;
+            viewToggle.addEventListener('change', () => {
+                toggleCompactMode();
+            });
+        }
+
+        /* INITIALIZATION */
+        window.onload = async () => {
+            initTheme();
+            initCompactMode();
+            await loadUsers();
+            switchMode('doctor'); // Default to Doctor View after loading users
+        };
+
+        async function loadUsers() {
+            const patients = await fetchData(`${API_BASE}/patients`, "Failed loading patients");
+            const pList = document.getElementById('patient-list');
+            pList.innerHTML = patients.map(p => `<option value="${p.name}">`).join('');
+
+            const doctors = await fetchData(`${API_BASE}/doctors`, "Failed loading doctors");
+            const dList = document.getElementById('doctor-list');
+            dList.innerHTML = doctors.map(d => `<option value="${d.name}">`).join('');
+        }
+
+        function switchMode(mode) {
+            document.getElementById('role-selection').classList.add('hidden');
+            document.getElementById('patient-view').classList.add('hidden');
+            document.getElementById('doctor-view').classList.add('hidden');
+            document.getElementById('meddb-view').classList.add('hidden');
+
+            document.getElementById('btn-patient-mode').style.opacity = '0.5';
+            document.getElementById('btn-doctor-mode').style.opacity = '0.5';
+            document.getElementById('btn-meddb-mode').style.opacity = '0.5';
+
+            if (mode === 'patient') {
+                document.getElementById('patient-view').classList.remove('hidden');
+                document.getElementById('btn-patient-mode').style.opacity = '1';
+                loadMyPrescriptions();
+            } else if (mode === 'doctor') {
+                document.getElementById('doctor-view').classList.remove('hidden');
+                document.getElementById('btn-doctor-mode').style.opacity = '1';
+                loadConsultations();
+            } else if (mode === 'meddb') {
+                document.getElementById('meddb-view').classList.remove('hidden');
+                document.getElementById('btn-meddb-mode').style.opacity = '1';
+                loadMedicines();
+                loadMedicinesForSelector();
+            }
+        }
+
+        async function loadMedicines() {
+            const meds = await fetchData(`${API_BASE}/medicines`, "Failed loading medicines");
+            document.getElementById('total-medicines-count').innerText = meds.length;
+            const tbody = document.querySelector('#medicines-table tbody');
+            if (meds.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11">No medicines tracked yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = meds.map(m => `
+                <tr>
+                    <td><strong>${m.mid}</strong></td>
+                    <td>${m.disease || 'N/A'}</td>
+                    <td>${m.brand_name || 'N/A'}</td>
+                    <td>${m.generic_name}</td>
+                    <td>${m.form}</td>
+                    <td>${m.strength}</td>
+                    <td>₹${(m.cost || 0).toFixed(2)}</td>
+                    <td>${m.similarity_percentage || 0}%</td>
+                    <td>${m.confidence || 'N/A'}</td>
+                    <td>${m.count}</td>
+                    <td>${(() => {
+                    if (!m.description) return 'N/A';
+                    try {
+                        const d = JSON.parse(m.description);
+                        return `<strong>Use:</strong> ${d.how_to_use || 'N/A'}<br><strong style="color:green;">Pros:</strong> ${d.advantages || 'N/A'}<br><strong style="color:red;">Cons:</strong> ${d.disadvantages || 'N/A'}`;
+                    } catch (e) { return m.description; }
+                })()}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function addMedicineJson() {
+            const rawJson = document.getElementById('meds-json-input').value;
+            if (!rawJson.trim()) return alert("Please enter JSON first.");
+
+            try {
+                const parsed = JSON.parse(rawJson);
+                const res = await postData(`${API_BASE}/medicines/add`, parsed);
+                if (res.error) {
+                    alert("Error: " + res.error);
+                } else {
+                    alert("Medicine successfully added to DB!");
+                    document.getElementById('meds-json-input').value = "";
+                    loadMedicines(); // Refresh UI
+                }
+            } catch (e) {
+                alert("Invalid JSON format. Please ensure it is valid JSON.");
+            }
+        }
+
+        async function extractMedicineFile() {
+            const fileInput = document.getElementById('meds-file-upload');
+            if (!fileInput.files.length) return alert('Please select a file to extract first.');
+
+            alert("Extracting text via AI... Please wait. This may take a minute for multiple medicines.");
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                // 1. Send file to AI for extraction
+                const res = await fetch(`${API_BASE}/medicines/extract`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                } else if (data.medicines_list) {
+                    // 2. Put the array in the text box for user to see
+                    document.getElementById('meds-json-input').value = JSON.stringify(data, null, 2);
+
+                    // 3. Automatically pipeline it to the DB insertion route
+                    alert("Extraction successful. Automatically adding to database...");
+                    const addRes = await postData(`${API_BASE}/medicines/add`, data);
+
+                    if (addRes.error) {
+                        alert("Error Bulk-Adding to DB: " + addRes.error);
+                    } else {
+                        alert(addRes.message + "\n\nAll medicines have been successfully imported!");
+                        document.getElementById('meds-json-input').value = "";
+                        fileInput.value = '';
+                        loadMedicines(); // Refresh UI
+                    }
+                } else {
+                    alert("Extraction failed. AI did not return a valid 'medicines_list'. Check the source file.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to parse file.');
+            }
+        }
+
+        /* PATIENT FUNCTIONS */
+        async function submitSymptoms() {
+            const patientName = document.getElementById('patient-name').value;
+            const sym = document.getElementById('symptoms-input').value;
+            if (!patientName || !sym) return alert('Please enter patient name and type symptoms.');
+
+            document.getElementById('ai-response-area').classList.add('hidden');
+
+            const res = await postData(`${API_BASE}/patient/ask`, { patient_name: patientName, symptoms: sym });
+
+            if (res.error) {
+                alert("Error: " + res.error);
+            } else {
+                document.getElementById('ai-response-area').classList.remove('hidden');
+                document.getElementById('ai-situation-text').innerText = res.situation;
+
+                const docList = document.getElementById('suggested-doctors-list');
+                docList.innerHTML = res.suggested_doctors.map(d => `<li><strong>${d.name}</strong> - ${d.specialization}</li>`).join('');
+
+                // Check for fever risk and add warning
+                if (sym.toLowerCase().includes('fever') || res.situation.toLowerCase().includes('fever')) {
+                    const warningDiv = document.createElement('div');
+                    warningDiv.style.cssText = 'margin-top: 1rem; padding: 1rem; background: #fee2e2; border: 1px solid #fecaca; border-radius: 8px; color: #dc2626;';
+                    warningDiv.innerHTML = '<strong>⚠️ Fever Detected:</strong> Please contact a doctor immediately for proper evaluation and treatment. High fever can indicate serious conditions.';
+                    document.getElementById('ai-response-area').appendChild(warningDiv);
+                }
+            }
+        }
+
+        async function loadMyPrescriptions() {
+            const patientName = document.getElementById('patient-name').value;
+            if (!patientName) return;
+
+            const pList = await fetchData(`${API_BASE}/prescriptions/patient/${encodeURIComponent(patientName)}`, "Failed to load prescriptions");
+            const tbody = document.querySelector('#my-prescriptions-table tbody');
+
+            if (pList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9">No prescriptions yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = pList.map(p => {
+                const medicinesHtml = p.medicines.map(med => `
+                    <div style="border: 1px solid var(--border); padding: 0.5rem; margin-bottom: 0.5rem; border-radius: 4px;">
+                        <strong>${med.generic_name} (${med.brand_name}) - ${med.strength}</strong><br>
+                        Form: ${med.form} | Frequency: ${med.frequency} | Duration: ${med.duration_days} days | Quantity: ${med.quantity}<br>
+                        Cost: ₹${(med.cost * med.quantity).toFixed(2)}
+                        ${med.ai_report ? (() => {
+                            try {
+                                let r = JSON.parse(med.ai_report);
+                                return `<br><small><strong>Instructions:</strong> ${r.instructions}</small>`;
+                            } catch (e) { return ''; }
+                        })() : ''}
+                    </div>
+                `).join('');
+
+                const totalCost = p.medicines.reduce((sum, med) => sum + (med.cost * med.quantity), 0);
+
+                const notesHtml = p.doctor_notes ? `<div style="margin-top:0.5rem; padding:0.4rem; background:#fee2e2; border-radius:4px; font-size:0.85em;"><strong>Doctor's Notes:</strong> ${p.doctor_notes}</div>` : '';
+
+                return `
+                <tr>
+                    <td>${p.doctor_name}</td>
+                    <td><span class="tag">${p.ai_situation}</span></td>
+                    <td style="max-width: 400px;">${medicinesHtml}</td>
+                    <td>₹${totalCost.toFixed(2)}</td>
+                    <td style="max-width: 300px;">${notesHtml}</td>
+                    <td><button onclick="downloadPrescriptionPDF(${p.id})">Download PDF</button></td>
+                </tr>
+            `}).join('');
+        }
+
+        function downloadPrescriptionPDF(prescriptionId) {
+            window.open(`${API_BASE}/prescriptions/${prescriptionId}/pdf`, '_blank');
+        }
+
+        /* DOCTOR FUNCTIONS */
+        async function loadConsultations() {
+            const consults = await fetchData(`${API_BASE}/consultations`, "Failed load cons.");
+            const tbody = document.querySelector('#consultations-table tbody');
+
+            if (consults.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">No pending patients.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = consults.map(c => `
+            <tr>
+                <td>${new Date(c.timestamp).toLocaleString()}</td>
+                <td>${c.patient_name}</td>
+                <td>${c.symptoms}</td>
+                <td><span class="tag">${c.ai_situation}</span></td>
+                <td>${c.has_prescription ? '✅ Prescribed' : '⏳ Pending'}</td>
+                <td>
+                    <button class="prescribe-btn" onclick="openPrescriptionForm(${c.cid}, '${c.patient_name}', '${c.ai_situation}')">
+                        ${c.has_prescription ? 'Add Another' : 'Prescribe'}
+                    </button>
+                    <button class="prescribe-btn" style="background-color: #8b5cf6;" onclick="analyzeCause('${c.symptoms.replace(/'/g, "\\'")}')">
+                        AI Cause & Alt
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+        }
+
+        function openPrescriptionForm(cid, patientName, situation) {
+            document.getElementById('prescription-area').classList.remove('hidden');
+            document.getElementById('prescribe-title').innerText = `Write Prescription for ${patientName} (${situation})`;
+            document.getElementById('presc-cid').value = cid;
+            // Clear form fields
+            document.getElementById('presc-form').value = '';
+            document.getElementById('presc-freq').value = '';
+            document.getElementById('presc-days').value = '';
+            document.getElementById('presc-generic').value = '';
+            document.getElementById('presc-strength').value = '';
+            document.getElementById('presc-similarity').value = '';
+            document.getElementById('presc-confidence').value = '';
+            document.getElementById('presc-notes').value = '';
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        async function autoFillPrescription() {
+            const cid = document.getElementById('presc-cid').value;
+            if (!cid) return;
+
+            alert("Searching Medical Database & performing AI Safety Check... Please wait.");
+            const res = await postData(`${API_BASE}/doctor/auto_fill`, { cid: parseInt(cid) });
+
+            if (res.error) {
+                if (res.ai_rejected) {
+                    const notesBox = document.getElementById('presc-notes');
+                    notesBox.value = `[⚠️ AI Safety Override: Auto-Fill Terminated. Reason: ${res.error}]\n\n` + notesBox.value;
+                    alert("⚠️ AUTO-FILL BLOCKED BY AI ⚠️\n\n" + res.error + "\n\nPlease manually prescribe a safer alternative. The AI's warning has been saved to the Doctor's Notes.");
+                } else {
+                    alert("Error: " + res.error);
+                }
+                return;
+            }
+
+            // Populate form
+            document.getElementById('presc-generic').value = res.generic_name || '';
+            document.getElementById('presc-strength').value = res.strength || '';
+            document.getElementById('presc-form').value = res.form || '';
+            document.getElementById('presc-freq').value = res.suggested_frequency || '';
+            document.getElementById('presc-days').value = res.suggested_duration_days || '';
+            document.getElementById('presc-similarity').value = res.similarity_percentage || 0;
+            document.getElementById('presc-confidence').value = res.confidence || 'Unknown';
+
+            // Format Description into Doctor's Notes
+            let notesString = "";
+            if (res.verification_note) {
+                notesString += `[${res.verification_note}]\n\n`;
+            }
+
+            if (res.description) {
+                try {
+                    let desc = JSON.parse(res.description);
+                    if (desc.how_to_use) notesString += `How to use: ${desc.how_to_use}\n\n`;
+                    if (desc.advantages) notesString += `Advantages:\n${desc.advantages}\n\n`;
+                    if (desc.disadvantages) notesString += `Disadvantages:\n${desc.disadvantages}`;
+                    document.getElementById('presc-notes').value = notesString;
+                } catch (e) {
+                    // Raw string
+                    document.getElementById('presc-notes').value = notesString + res.description;
+                }
+            } else {
+                document.getElementById('presc-notes').value = notesString + "No description available in Medical DB.";
+            }
+
+            // Explicitly track Medicine ID and Name
+            const finalId = res.mid ? res.mid : 'Unknown ID';
+            const logString = `[MedMap Global Database Match - ID: ${finalId} | ${res.generic_name}]\n\n`;
+            document.getElementById('presc-notes').value = logString + document.getElementById('presc-notes').value;
+
+            alert("Prescription Auto-Filled successfully!");
+        }
+
+        function hidePrescriptionForm() {
+            document.getElementById('prescription-area').classList.add('hidden');
+        }
+
+        async function submitPrescription() {
+            const docInput = document.getElementById('doctor-name');
+            const docName = docInput.value.trim();
+            if (!docName) return alert('Please enter your Doctor Identity at the top.');
+
+            const data = {
+                cid: document.getElementById('presc-cid').value,
+                doctor_name: docName,
+                form: document.getElementById('presc-form').value,
+                frequency: document.getElementById('presc-freq').value,
+                duration_days: document.getElementById('presc-days').value,
+                generic_name: document.getElementById('presc-generic').value,
+                strength: document.getElementById('presc-strength').value,
+                similarity: document.getElementById('presc-similarity').value,
+                confidence: document.getElementById('presc-confidence').value,
+                doctor_notes: document.getElementById('presc-notes').value
+            };
+
+            const res = await postData(`${API_BASE}/doctor/prescribe`, data);
+            if (res.error) {
+                alert('Error: ' + res.error);
+            } else {
+                alert('Prescription added successfully!');
+                hidePrescriptionForm();
+                loadConsultations(); // refresh list
+            }
+        }
+
+        async function processGlobalPrescription() {
+            const fileInput = document.getElementById('global-presc-file-upload');
+            const rawText = document.getElementById('presc-raw-text').value.trim();
+
+            if (!fileInput.files.length && !rawText) {
+                return alert('Please upload a file OR paste raw prescription text.');
+            }
+
+            const formData = new FormData();
+
+            if (fileInput.files.length > 0) {
+                formData.append('file', fileInput.files[0]);
+            }
+            if (rawText) {
+                formData.append('raw_text', rawText);
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/doctor/parse_prescription_file`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                } else if (data.extracted_medicines && data.extracted_medicines.length > 0) {
+                    const med = data.extracted_medicines[0];
+                    const std = med.structured_data || {};
+                    const dbm = med.matched_medicine || {};
+
+                    // Ensure Document is visible and scroll to it
+                    document.getElementById('prescription-area').classList.remove('hidden');
+                    window.scrollTo({ top: document.getElementById('prescription-area').offsetTop, behavior: 'smooth' });
+
+                    // Map fields cautiously without assuming Strength
+                    document.getElementById('presc-generic').value = std.brand_name || dbm.generic_name || '';
+                    document.getElementById('presc-form').value = std.form || dbm.form || '';
+                    document.getElementById('presc-strength').value = dbm.strength || '[Verify DB mapped strength]';
+                    document.getElementById('presc-freq').value = std.frequency_per_day ? `${std.frequency_per_day} times/day` : '';
+                    document.getElementById('presc-days').value = std.duration_days || '';
+
+                    let mappingLog = `[AI Auto-Extracted]\nRaw Input: ${med.raw_input || rawText}\n`;
+                    if (std.brand_variant) mappingLog += `Brand Variant: ${std.brand_variant} (NOTE: Extracted variant mapped to True DB Strength above)\n`;
+                    if (std.disease_cause) mappingLog += `Identified Cause: ${std.disease_cause}\n`;
+                    if (dbm.disease_type) mappingLog += `Mapped DB Disease: ${dbm.disease_type}\n`;
+                    if (dbm.id) mappingLog += `DB Match ID: ${dbm.id}\n`;
+
+                    document.getElementById('presc-notes').value = mappingLog + "\n" + document.getElementById('presc-notes').value;
+
+                    alert("Success! Form auto-filled. AI safely separated Variant mapping to True DB Strength. Review before submitting.");
+
+                    // Clear inputs after success
+                    fileInput.value = '';
+                    document.getElementById('presc-raw-text').value = '';
+                } else {
+                    alert("AI failed to extract structured medicines from the input.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to process prescription.');
+            } finally {
+            }
+        }
+
+        // Multiple medicines management
+        let medicineIndex = 0;
+
+        function addMedicineToPrescription() {
+            const container = document.getElementById('medicines-list');
+            const medicineDiv = document.createElement('div');
+            medicineDiv.className = 'medicine-item';
+            medicineDiv.setAttribute('data-index', medicineIndex);
+            medicineDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h4>Medicine ${medicineIndex + 1}</h4>
+                    <button type="button" onclick="removeMedicineFromPrescription(${medicineIndex})" style="background: var(--danger); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px;">Remove</button>
+                </div>
+                <div class="flex-wrap">
+                    <div class="col"><label>Generic Name</label><input type="text" class="med-generic" required></div>
+                    <div class="col"><label>Brand Name</label><input type="text" class="med-brand"></div>
+                    <div class="col"><label>Form (Tablet, Syrup)</label><input type="text" class="med-form" required></div>
+                    <div class="col"><label>Strength (e.g., 500mg)</label><input type="text" class="med-strength" required></div>
+                    <div class="col"><label>Frequency (e.g., 2 times/day)</label><input type="text" class="med-freq" required></div>
+                    <div class="col"><label>Duration (Days)</label><input type="number" class="med-days" required></div>
+                    <div class="col"><label>Quantity</label><input type="number" class="med-quantity" required></div>
+                </div>
+                <hr style="margin: 1rem 0;">
+            `;
+            container.appendChild(medicineDiv);
+            medicineIndex++;
+        }
+
+        function removeMedicineFromPrescription(index) {
+            const medicineDiv = document.querySelector(`.medicine-item[data-index="${index}"]`);
+            if (medicineDiv) {
+                medicineDiv.remove();
+            }
+        }
+
+        function openPrescriptionForm(cid, patientName, situation) {
+            document.getElementById('prescription-area').classList.remove('hidden');
+            document.getElementById('prescribe-title').innerText = `Write Prescription for ${patientName} (${situation})`;
+            document.getElementById('presc-cid').value = cid;
+            document.getElementById('medicines-list').innerHTML = '';
+            document.getElementById('medicine-search-results').innerHTML = '';
+            document.getElementById('condition-search').value = '';
+            medicineIndex = 0;
+            // Don't auto-add medicine, let doctor search or add manually
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        async function submitPrescription() {
+            const docInput = document.getElementById('doctor-name');
+            const docName = docInput.value.trim();
+            if (!docName) return alert('Please enter your Doctor Identity at the top.');
+
+            const medicines = [];
+            const medicineItems = document.querySelectorAll('.medicine-item');
+            
+            for (let item of medicineItems) {
+                const med = {
+                    generic_name: item.querySelector('.med-generic').value.trim(),
+                    brand_name: item.querySelector('.med-brand').value.trim(),
+                    form: item.querySelector('.med-form').value.trim(),
+                    strength: item.querySelector('.med-strength').value.trim(),
+                    frequency: item.querySelector('.med-freq').value.trim(),
+                    duration_days: parseInt(item.querySelector('.med-days').value),
+                    quantity: parseInt(item.querySelector('.med-quantity').value)
+                };
+                
+                if (!med.generic_name || !med.form || !med.strength || !med.frequency || !med.duration_days || !med.quantity) {
+                    return alert('Please fill all required fields for each medicine.');
+                }
+                
+                medicines.push(med);
+            }
+
+            const data = {
+                cid: document.getElementById('presc-cid').value,
+                doctor_name: docName,
+                medicines: medicines,
+                doctor_notes: document.getElementById('presc-notes').value
+            };
+
+            const res = await postData(`${API_BASE}/doctor/prescribe`, data);
+            if (res.error) {
+                alert('Error: ' + res.error);
+            } else {
+                alert('Prescription saved successfully!');
+                hidePrescriptionForm();
+                loadConsultations();
+            }
+        }
+
+        // Medicine details management
+        async function loadMedicinesForSelector() {
+            const medicines = await fetchData(`${API_BASE}/medicines`, "Failed loading medicines");
+            const selector = document.getElementById('medicine-selector');
+            selector.innerHTML = '<option value="">Choose a medicine...</option>';
+            medicines.forEach(med => {
+                const option = document.createElement('option');
+                option.value = med.mid;
+                option.textContent = `${med.brand_name} ${med.generic_name} (${med.strength})`;
+                selector.appendChild(option);
+            });
+        }
+
+        async function loadMedicineDetails(mid) {
+            if (!mid) {
+                document.getElementById('medicine-details').style.display = 'none';
+                return;
+            }
+
+            const medicine = await fetchData(`${API_BASE}/medicines/${mid}`, "Failed loading medicine details");
+            if (medicine) {
+                document.getElementById('medicine-cost').value = medicine.cost || 0;
+                document.getElementById('medicine-description').value = medicine.description || '';
+                
+                const photoImg = document.getElementById('medicine-photo');
+                if (medicine.photo_path) {
+                    photoImg.src = `/${medicine.photo_path}`;
+                    photoImg.style.display = 'block';
+                } else {
+                    photoImg.style.display = 'none';
+                }
+                
+                document.getElementById('medicine-details').style.display = 'block';
+            }
+        }
+
+        function previewPhoto(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('medicine-photo').src = e.target.result;
+                    document.getElementById('medicine-photo').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function uploadMedicinePhoto() {
+            const mid = document.getElementById('medicine-selector').value;
+            const fileInput = document.getElementById('medicine-photo-upload');
+            
+            if (!mid || !fileInput.files.length) return alert('Please select a medicine and photo first.');
+            
+            const formData = new FormData();
+            formData.append('photo', fileInput.files[0]);
+            
+            try {
+                const res = await fetch(`${API_BASE}/medicines/update/${mid}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.message) {
+                    alert('Photo uploaded successfully!');
+                    loadMedicineDetails(mid);
+                } else {
+                    alert('Error uploading photo');
+                }
+            } catch (err) {
+                alert('Failed to upload photo');
+            }
+        }
+
+        async function updateMedicineDetails() {
+            const mid = document.getElementById('medicine-selector').value;
+            if (!mid) return alert('Please select a medicine first.');
+            
+            const formData = new FormData();
+            formData.append('cost', document.getElementById('medicine-cost').value);
+            formData.append('description', document.getElementById('medicine-description').value);
+            
+            try {
+                const res = await fetch(`${API_BASE}/medicines/update/${mid}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.message) {
+                    alert('Medicine details updated successfully!');
+                    loadMedicines();
+                } else {
+                    alert('Error updating medicine details');
+                }
+            } catch (err) {
+                alert('Failed to update medicine details');
+            }
+        }
+
+        // Search medicines by condition
+        async function searchMedicinesByCondition() {
+            const condition = document.getElementById('condition-search').value.trim();
+            if (!condition) {
+                alert('Please enter a condition to search for.');
+                return;
+            }
+
+            const resultsDiv = document.getElementById('medicine-search-results');
+            resultsDiv.innerHTML = '<p>Searching...</p>';
+
+            try {
+                const res = await postData(`${API_BASE}/medicines/search_by_condition`, { condition });
+                if (res.medicines && res.medicines.length > 0) {
+                    resultsDiv.innerHTML = '<h5>Found medicines:</h5>';
+                    res.medicines.forEach(med => {
+                        const medDiv = document.createElement('div');
+                        medDiv.style.cssText = 'border: 1px solid var(--border); padding: 0.5rem; margin: 0.5rem 0; border-radius: 4px; cursor: pointer;';
+                        medDiv.onclick = () => selectMedicineForPrescription(med);
+                        
+                        let descText = '';
+                        if (typeof med.description === 'object') {
+                            descText = med.description.how_to_use || 'No description available';
+                        } else {
+                            descText = med.description || 'No description available';
+                        }
+                        
+                        medDiv.innerHTML = `
+                            <strong>${med.brand_name} (${med.generic_name})</strong><br>
+                            <small>Strength: ${med.strength} | Form: ${med.form} | Cost: ₹${med.cost}</small><br>
+                            <small>Disease: ${med.disease} | Confidence: ${med.confidence}</small><br>
+                            <small>${descText.substring(0, 100)}${descText.length > 100 ? '...' : ''}</small>
+                        `;
+                        resultsDiv.appendChild(medDiv);
+                    });
+                } else {
+                    resultsDiv.innerHTML = '<p>No medicines found for this condition. You can add medicines manually.</p>';
+                }
+            } catch (err) {
+                resultsDiv.innerHTML = '<p>Error searching medicines. Please try again.</p>';
+                console.error(err);
+            }
+        }
+
+        function selectMedicineForPrescription(medicine) {
+            // Clear existing medicines and add the selected one
+            document.getElementById('medicines-list').innerHTML = '';
+            medicineIndex = 0;
+            
+            // Add the selected medicine to the prescription form
+            const container = document.getElementById('medicines-list');
+            const medicineDiv = document.createElement('div');
+            medicineDiv.className = 'medicine-item';
+            medicineDiv.setAttribute('data-index', medicineIndex);
+            medicineDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h4>Selected Medicine</h4>
+                    <button type="button" onclick="removeMedicineFromPrescription(${medicineIndex})" style="background: var(--danger); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px;">Remove</button>
+                </div>
+                <div class="flex-wrap">
+                    <div class="col"><label>Generic Name</label><input type="text" class="med-generic" value="${medicine.generic_name}" required></div>
+                    <div class="col"><label>Brand Name</label><input type="text" class="med-brand" value="${medicine.brand_name}"></div>
+                    <div class="col"><label>Form (Tablet, Syrup)</label><input type="text" class="med-form" value="${medicine.form}" required></div>
+                    <div class="col"><label>Strength (e.g., 500mg)</label><input type="text" class="med-strength" value="${medicine.strength}" required></div>
+                    <div class="col"><label>Frequency (e.g., 2 times/day)</label><input type="text" class="med-freq" required></div>
+                    <div class="col"><label>Duration (Days)</label><input type="number" class="med-days" required></div>
+                    <div class="col"><label>Quantity</label><input type="number" class="med-quantity" required></div>
+                </div>
+                <div style="margin-top: 0.5rem; padding: 0.5rem; background: #e0f2fe; border-radius: 4px;">
+                    <small><strong>Cost per unit:</strong> ₹${medicine.cost}</small><br>
+                    <small><strong>Description:</strong> ${typeof medicine.description === 'object' ? medicine.description.how_to_use : medicine.description}</small>
+                </div>
+                <hr style="margin: 1rem 0;">
+            `;
+            container.appendChild(medicineDiv);
+            medicineIndex++;
+            
+            // Clear search results
+            document.getElementById('medicine-search-results').innerHTML = '';
+            document.getElementById('condition-search').value = '';
+            
+            alert('Medicine selected! Please fill in the frequency, duration, and quantity, then submit the prescription.');
+        }
+
+        async function analyzeCause(symptoms) {
+            const analysisBox = document.getElementById('inline-ai-analysis');
+            const analysisContent = document.getElementById('inline-ai-content');
+
+            analysisBox.classList.remove('hidden');
+            analysisContent.innerHTML = "<em>Analyzing causes and generating alternatives... Please wait.</em>";
+
+            const res = await postData(`${API_BASE}/doctor/analyze_cause`, { symptoms });
+            if (res.error) {
+                analysisContent.innerHTML = `<span style="color: red;">Error: ${res.error}</span>`;
+            } else {
+                analysisContent.innerHTML = `
+                    <strong>Most Likely Cause:</strong><br> ${res.cause}<br><br>
+                    <strong>Recommended Alternatives / Home Remedies:</strong><br> ${res.alternatives}
+                    <br><br><em style="color: var(--text-light); font-size: 0.8rem;">(The alternatives have been automatically copied to your Doctor's Notes below)</em>
+                `;
+
+                // Auto-copy alternatives to Prescription Notes block
+                const notes = document.getElementById('presc-notes');
+                if (notes) {
+                    notes.value += `\n\n[AI Analyze & Suggestions]\nCause: ${res.cause}\nAlternatives & Tablets: ${res.alternatives}\n\n`;
+                }
+            }
+        }
+
+        // Removed uploadPDF natively as it's replaced globally by the AI extraction framework
+
+        /* GLOBAL ADMIN */
+        async function deleteDatabase() {
+            if (confirm("Are you sure you want to delete and reset the entire database?")) {
+                const res = await postData(`${API_BASE}/db/delete`, {});
+                alert(res.message || "Database resetting...");
+                location.reload();
+            }
+        }
+    </script>
+
+    <!-- Animated Switches -->
+    <div class="switch-container">
+        <label class="switch theme-switch" title="Toggle Theme">
+            <input type="checkbox" id="theme-toggle">
+            <span class="slider"></span>
+        </label>
+        <label class="switch view-switch" title="Toggle View Mode">
+            <input type="checkbox" id="view-toggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+</body>
+
+</html>
